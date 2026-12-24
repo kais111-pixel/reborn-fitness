@@ -3,53 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f7f3">
+  <meta name="theme-color" content="#f0f3f7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="REBORN">
   <meta name="description" content="个人作息、饮食、训练与成长记录">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="style.css?v=2.3">
+  <link rel="stylesheet" href="style.css?v=2.3.1">
   <title>REBORN｜重塑自己</title>
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div>
-        <div class="eyebrow">每日成长</div>
-        <div class="brand">REBORN<span>·</span></div>
-      </div>
+      <div class="brand">REBORN</div>
       <button class="icon-btn" id="settingsShortcut" aria-label="设置">⚙</button>
     </header>
 
     <main>
       <section class="view active" id="homeView">
-        <div class="hero-card">
-          <div class="hero-top">
-            <div>
-              <div class="eyebrow muted" id="todayDate">今天</div>
-              <h1 id="dayNumber">DAY 01 <span>/ 30</span></h1>
-            </div>
-            <div class="streak"><strong id="streakNum">0</strong><small>连续打卡天</small></div>
+        <div class="theme4-summary">
+          <div class="completion-card">
+            <span class="sprout-circle" aria-hidden="true">🌱</span>
+            <div><strong id="progressText">0%</strong><span>今日完成</span></div>
+            <div class="progress-track" role="presentation"><div id="dailyProgress" class="progress-fill"></div></div>
           </div>
-          <p class="hero-quote" id="dailyQuote">你不需要一次改变全部，只需要今天比昨天前进一步。</p>
-          <div class="progress-track"><div id="dailyProgress" class="progress-fill"></div></div>
-          <div class="progress-caption"><span>今日完成度</span><strong id="progressText">0%</strong></div>
+          <div class="cheer-card"><strong>加油！<br>你已经很棒了</strong><span aria-hidden="true">💪</span></div>
         </div>
 
-        <div class="quick-grid">
-          <button class="quick-card" data-jump="foodView"><span class="quick-icon">🥣</span><span><small>饮食计划</small><strong id="quickMeals">0/5 餐</strong></span></button>
-          <button class="quick-card" data-jump="workoutView"><span class="quick-icon">💪</span><span><small>训练 / 恢复</small><strong id="quickWorkout">待记录</strong></span></button>
-          <button class="quick-card" data-jump="progressView"><span class="quick-icon">⚖️</span><span><small>最近体重</small><strong id="quickWeight">-- kg</strong></span></button>
-          <button class="quick-card" data-jump="settingsView"><span class="quick-icon">⏰</span><span><small>作息提醒</small><strong id="quickReminder">未开启</strong></span></button>
+        <div class="quick-grid theme4-quick">
+          <button class="quick-card workout-quick" data-jump="workoutView"><span class="tile-icon dumbbell-icon" aria-hidden="true"><i></i></span><span class="tile-title">训练</span><span id="quickWorkout" class="tile-status">待记录</span></button>
+          <button class="quick-card food-quick" data-jump="foodView"><span class="tile-icon cutlery-icon" aria-hidden="true"><i></i><b></b></span><span class="tile-title">饮食</span><span id="quickMeals" class="tile-status">0/5 餐</span></button>
+          <button class="quick-card weight-quick" data-jump="progressView"><span class="tile-icon scale-icon" aria-hidden="true"><i></i></span><span class="tile-title">体重</span><span id="quickWeight" class="tile-status">-- kg</span></button>
+          <button class="quick-card sleep-quick" id="sleepShortcut"><span class="tile-icon moon-icon" aria-hidden="true"><i></i></span><span class="tile-title">睡眠</span><span id="quickSleep" class="tile-status">未记录</span></button>
         </div>
-        <div class="meal-preview"><div><div class="eyebrow">每日餐单</div><h2 id="homeMealTitle">今天吃什么</h2><p id="homeMealDetail"></p></div><button class="outline-btn" data-jump="foodView">查看餐单</button></div>
-        <div class="section-heading">
-          <div><div class="eyebrow">今日行动</div><h2>今天做什么</h2></div>
-          <button class="text-btn" id="editScheduleBtn">作息设置</button>
-        </div>
-        <div id="taskList" class="task-list"></div>
+
+        <article class="meal-preview theme4-meal">
+          <div class="meal-preview-head"><h2><span aria-hidden="true">🔥</span> 今日饮食推荐</h2><button class="text-btn more-btn" data-jump="foodView">更多 <span aria-hidden="true">›</span></button></div>
+          <button class="meal-preview-content" data-jump="foodView"><img class="meal-photo" src="meal-bowl.jpg" alt="餐食示意图"><span class="meal-copy"><strong id="homeMealDetail">今天吃什么</strong><small id="homeMealMeta">查看今日餐单</small><small id="homeMealTitle" class="meal-time">午餐</small></span></button>
+        </article>
+
+        <section class="daily-action">
+          <div class="action-heading"><div><span id="todayDate">今天</span><span class="action-day" id="dayNumber">DAY 01</span></div><span class="action-streak">连续 <strong id="streakNum">0</strong> 天</span></div>
+          <div class="section-heading theme4-actions-title"><h2>今天做什么</h2><button class="text-btn" id="editScheduleBtn">作息设置</button></div>
+          <details class="timeline-details"><summary><span id="nextTaskText">查看今日任务</span><span class="timeline-count" id="taskCountText">0/10 项</span></summary><div id="taskList" class="task-list"></div></details>
+          <p class="brief-quote" id="dailyQuote">今天比昨天前进一步。</p>
+        </section>
 
         <div class="coach-card">
           <div class="coach-head"><span>✦ 今日教练提醒</span></div>
@@ -156,7 +155,7 @@
           <div class="button-row"><button class="outline-btn" id="exportBtn">导出备份</button><label class="outline-btn file-label">导入备份<input type="file" id="importFile" accept="application/json"></label></div>
           <button class="danger-btn full" id="resetBtn">清空本机全部数据</button>
         </div>
-        <div class="panel about-panel"><h3>关于 REBORN</h3><p>个人成长记录工具 · Version 2.3</p><p class="muted-text">不提供诊断或治疗建议。运动与饮食计划应结合医生意见及身体实际反应调整。</p></div>
+        <div class="panel about-panel"><h3>关于 REBORN</h3><p>个人成长记录工具 · Version 2.3.1</p><p class="muted-text">不提供诊断或治疗建议。运动与饮食计划应结合医生意见及身体实际反应调整。</p></div>
       </section>
     </main>
 
@@ -169,6 +168,15 @@
     </nav>
   </div>
 
+  <dialog id="sleepDialog" class="modal">
+    <h2>记录今日睡眠</h2>
+    <form id="sleepForm" class="form-grid">
+      <label>实际睡眠时长（小时）<input type="number" id="sleepHours" min="0" max="24" step="0.1" required placeholder="例如 7.5"></label>
+      <label>睡眠感受<select id="sleepFeeling"><option>良好</option><option>一般</option><option>较差</option></select></label>
+      <button type="submit" class="primary-btn">保存睡眠记录</button>
+      <button type="button" id="sleepCancel" class="outline-btn">取消</button>
+    </form>
+  </dialog>
   <dialog id="mealDialog" class="modal">
     <h2 id="mealDialogTitle">编辑这餐计划</h2>
     <form id="mealEditForm" class="form-grid">
@@ -184,6 +192,6 @@
     <div class="modal-actions"><button class="primary-btn" id="tinyTaskBtn">做一个最小任务</button><button class="outline-btn" id="restBtn">我需要休息</button><button class="text-btn" id="closeMotivation">关闭</button></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="app.js?v=2.3"></script>
+  <script src="app.js?v=2.3.1"></script>
 </body>
 </html>

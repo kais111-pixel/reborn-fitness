@@ -2,7 +2,7 @@ const STORE_KEY='reborn_v2_data';
 const defaultData={
   startDate:null, startWeight:null, targetWeight:null, shift:'night',
   tasks:{}, foods:[], workouts:[], weights:[], remindersEnabled:false,
-  customQuotes:0, mealOverrides:{}, mealRotations:{}, scheduleOverrides:{}, reminderStamp:{}
+  customQuotes:0, mealOverrides:{}, mealRotations:{}, scheduleOverrides:{}, reminderStamp:{}, sleepLogs:{}
 };
 let data=loadData(), currentPlan='A', toastTimer=null;
 const $=id=>document.getElementById(id);
@@ -45,7 +45,7 @@ const scheduleEvening=[
  ['22:30','工作加餐','按身体感受选择便于携带的温热食物']
 ];
 
-function hydrate(raw){const fresh=JSON.parse(JSON.stringify(defaultData));const merged={...fresh,...(raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{})};for(const k of ['foods','workouts','weights'])if(!Array.isArray(merged[k]))merged[k]=[];for(const k of ['tasks','mealOverrides','mealRotations','scheduleOverrides','reminderStamp'])if(!merged[k]||typeof merged[k]!=='object'||Array.isArray(merged[k]))merged[k]={};merged.weights=merged.weights.filter(x=>x&&Number.isFinite(Number(x.value))&&Number(x.value)>=20&&Number(x.value)<=300&&typeof x.date==='string').map(x=>({...x,value:Number(x.value)}));merged.foods=merged.foods.filter(x=>x&&typeof x.date==='string');merged.workouts=merged.workouts.filter(x=>x&&typeof x.date==='string');merged.shift=merged.shift==='evening'?'evening':'night';return merged}
+function hydrate(raw){const fresh=JSON.parse(JSON.stringify(defaultData));const merged={...fresh,...(raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{})};for(const k of ['foods','workouts','weights'])if(!Array.isArray(merged[k]))merged[k]=[];for(const k of ['tasks','mealOverrides','mealRotations','scheduleOverrides','reminderStamp','sleepLogs'])if(!merged[k]||typeof merged[k]!=='object'||Array.isArray(merged[k]))merged[k]={};merged.weights=merged.weights.filter(x=>x&&Number.isFinite(Number(x.value))&&Number(x.value)>=20&&Number(x.value)<=300&&typeof x.date==='string').map(x=>({...x,value:Number(x.value)}));merged.foods=merged.foods.filter(x=>x&&typeof x.date==='string');merged.workouts=merged.workouts.filter(x=>x&&typeof x.date==='string');merged.shift=merged.shift==='evening'?'evening':'night';return merged}
 function loadData(){try{return hydrate(JSON.parse(localStorage.getItem(STORE_KEY)||'{}'))}catch(e){return hydrate({})}}
 function save(){localStorage.setItem(STORE_KEY,JSON.stringify(data));}
 function dateKey(d=new Date()){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day}
@@ -59,7 +59,7 @@ function dayCount(){if(!data.startDate)return 1;const start=new Date(data.startD
 function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
 function nav(view){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));window.scrollTo(0,0);if(view==='progressView')drawChart()}
 function renderHome(){
- const d=dayCount();$('dayNumber').innerHTML=`DAY ${String(d).padStart(2,'0')} <span>/ 30</span>`;
+ const d=dayCount();$('dayNumber').textContent=`DAY ${String(d).padStart(2,'0')}`;
  $('todayDate').textContent=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'long',day:'numeric',weekday:'long'}).format(new Date());
  $('dailyQuote').textContent=quotes[(d-1+Math.floor(d/6))%quotes.length];$('dailyStory').textContent=stories[(d-1)%stories.length];
  const tasks=todayTasks(), schedule=getSchedule();let done=0;
@@ -68,9 +68,15 @@ function renderHome(){
  const pct=Math.round(done/schedule.length*100);$('dailyProgress').style.width=pct+'%';$('progressText').textContent=pct+'%';
  $('streakNum').textContent=calcStreak();$('quickWeight').textContent=data.weights.length?Number(data.weights[data.weights.length-1].value).toFixed(1)+' kg':'-- kg';
  const todaysFoods=data.foods.filter(x=>x.date===dateKey());const recorded=new Set(todaysFoods.map(x=>x.type));$('quickMeals').textContent=shiftMeals().filter(x=>recorded.has(x[0])).length+'/5 餐';
- $('quickWorkout').textContent=data.workouts.some(x=>x.date===dateKey())?'已记录':'待记录';$('quickReminder').textContent=data.remindersEnabled?'前台提醒已开':'查看提醒';
- const meals=plannedMeals(),now=nowTime();const next=meals.find(x=>x.time>=now&&!recorded.has(x.type))||meals.find(x=>!recorded.has(x.type));
- $('homeMealTitle').textContent=next?next.time+' · '+next.type:'今日五餐已记录';$('homeMealDetail').textContent=next?next.name:'规律记录，照顾好自己。';
+ $('quickWorkout').textContent=data.workouts.some(x=>x.date===dateKey())?'已记录':'待记录';
+ const sleep=data.sleepLogs[dateKey()];$('quickSleep').textContent=sleep&&Number.isFinite(Number(sleep.hours))&&Number(sleep.hours)>=0&&Number(sleep.hours)<=24?Number(sleep.hours).toFixed(1)+' h':'未记录';
+ $('taskCountText').textContent=done+'/'+schedule.length+' 项';
+ const upcoming=schedule.slice().sort((a,b)=>a[0].localeCompare(b[0])).find(x=>!tasks[x[3]]&&x[0]>=nowTime());
+ $('nextTaskText').textContent=upcoming?upcoming[0]+' · '+upcoming[1]:(done===schedule.length?'今日任务已完成':'查看今日任务');
+ const meals=plannedMeals();const meal=meals.find(x=>x.type==='午餐')||meals[0];
+ $('homeMealTitle').textContent=meal?meal.time+' · '+meal.type+' · 餐食示意图':'查看今日餐单';
+ $('homeMealDetail').textContent=meal?meal.name:'按耐受调整每日饮食';
+ $('homeMealMeta').textContent=meal?'约 '+Math.round(meal.calories)+' 千卡 · 蛋白质 '+Math.round(meal.protein)+' g':'';
  $('coachMessage').textContent=pct===100?'今天的计划完成了。给自己一点肯定，接下来好好休息。':pct>=50?'你已经完成一半以上。继续按自己的节奏来，不必追求完美。':'今天先从一件小事开始。规律不是靠一次冲刺建立的。';
 }
 function calcStreak(){let n=0;for(let i=0;i<365;i++){const dt=new Date(Date.now()-i*86400000);const k=dateKey(dt);const t=data.tasks[k]||{};const count=Object.values(t).filter(Boolean).length;if(count>0)n++;else if(i>0)break;}return n}
@@ -136,6 +142,9 @@ $('calendarExportBtn').addEventListener('click',()=>{if(!getReminders().length){
 function renderAll(){renderHome();renderFood();renderWorkout();renderProgress();renderSettings()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
+$('sleepShortcut').addEventListener('click',()=>{const saved=data.sleepLogs[dateKey()];$('sleepHours').value=saved?.hours??'';$('sleepFeeling').value=saved?.feeling??'良好';$('sleepDialog').showModal()});
+$('sleepCancel').addEventListener('click',()=>$('sleepDialog').close());
+$('sleepForm').addEventListener('submit',e=>{e.preventDefault();const raw=$('sleepHours').value,hours=Number(raw);if(!raw||!Number.isFinite(hours)||hours<0||hours>24)return;data.sleepLogs[dateKey()]={hours,feeling:$('sleepFeeling').value};save();$('sleepDialog').close();renderHome();showToast('睡眠记录已保存')});
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.view)));document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.jump)));
 $('settingsShortcut').addEventListener('click',()=>nav('settingsView'));
 $('editScheduleBtn').addEventListener('click',()=>nav('settingsView'));
