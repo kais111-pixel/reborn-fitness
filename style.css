@@ -21,3 +21,5 @@ input,select,textarea{background:#f9fbf8;border-color:#d7e1d6;color:var(--text);
 @media(min-width:560px){.app-shell{border:0}.topbar{padding-top:24px}.bottom-nav{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.daily-story{border-top:1px solid #e1dfd0;padding:12px 0;margin:6px 0;color:#5c6d4a;font-size:13px}.daily-story summary{cursor:pointer;font-weight:650}.daily-story p{font-size:13px;margin:9px 0 4px}

@@ -14,6 +14,12 @@ const quotes=[
  '你不是在和别人比赛，你是在为未来的自己积累力量。',
  '如果今天很难，就把目标缩小。完成一点，也算前进。'
 ];
+const stories=[
+ '有个刚开始训练的人把目标从每天练满一小时，改成先到健身房、完成自己能承受的小任务。几周后，他发现最难的不是训练动作，而是每天重新开始的勇气。',
+ '一位夜班工作者曾觉得自己总在错过别人的生活。后来他坚持为睡眠和吃饭预留时间，不再用一天的完成率评价自己。慢慢地，生活有了自己的节奏。',
+ '一个人在记录本上写下三个词：吃饭、休息、行动。状态不好时，他只完成一项。没有什么惊天动地的变化，但每一次照顾自己都值得被记录。',
+ '有人第一次尝试新习惯时连续成功三天，第四天没做到。他没有清零重来，而是第五天重新开始。坚持不代表从不间断，而是中断后愿意回来。'
+];
 const scheduleNight=[
  ['08:30','早餐','下班后吃一顿温热、容易耐受的早餐'],
  ['09:00','睡觉','尽量保证连续睡眠，睡眠优先'],
@@ -55,7 +61,7 @@ function nav(view){document.querySelectorAll('.view').forEach(v=>v.classList.tog
 function renderHome(){
  const d=dayCount();$('dayNumber').innerHTML=`DAY ${String(d).padStart(2,'0')} <span>/ 30</span>`;
  $('todayDate').textContent=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'long',day:'numeric',weekday:'long'}).format(new Date());
- $('dailyQuote').textContent=quotes[(d-1+Math.floor(d/6))%quotes.length];
+ $('dailyQuote').textContent=quotes[(d-1+Math.floor(d/6))%quotes.length];$('dailyStory').textContent=stories[(d-1)%stories.length];
  const tasks=todayTasks(), schedule=getSchedule();let done=0;
  $('taskList').innerHTML=schedule.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(item=>{const i=item[3];const checked=!!tasks[i];if(checked)done++;return `<div class="task ${checked?'done':''}" data-task="${i}"><button class="task-check" aria-label="${checked?'取消完成':'标记完成'}" aria-pressed="${checked}">${checked?'✓':''}</button><div class="task-main"><strong>${item[1]}</strong><small>${item[2]}</small></div><span class="task-time">${item[0]}</span></div>`}).join('');
  $('taskList').querySelectorAll('.task').forEach(el=>el.addEventListener('click',()=>{const i=el.dataset.task;const t=todayTasks();t[i]=!t[i];data.tasks[dateKey()]=t;save();renderHome()}));
