@@ -3,8 +3,8 @@
   "short_name": "REBORN",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0d1119",
-  "theme_color": "#10141d",
+  "background_color": "#f3f5f1",
+  "theme_color": "#f5f7f3",
   "lang": "zh-CN",
   "description": "个人作息、饮食、训练与成长记录",
   "icons": [
@@ -14,5 +14,7 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "id": "./",
+  "scope": "./"
 }

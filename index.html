@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10141d">
+  <meta name="theme-color" content="#f5f7f3">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="REBORN">
   <meta name="description" content="个人作息、饮食、训练与成长记录">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2.3">
   <title>REBORN｜重塑自己</title>
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <div>
-        <div class="eyebrow">PERSONAL GROWTH SYSTEM</div>
+        <div class="eyebrow">每日成长</div>
         <div class="brand">REBORN<span>·</span></div>
       </div>
       <button class="icon-btn" id="settingsShortcut" aria-label="设置">⚙</button>
@@ -38,44 +38,41 @@
           <div class="progress-caption"><span>今日完成度</span><strong id="progressText">0%</strong></div>
         </div>
 
+        <div class="quick-grid">
+          <button class="quick-card" data-jump="foodView"><span class="quick-icon">🥣</span><span><small>饮食计划</small><strong id="quickMeals">0/5 餐</strong></span></button>
+          <button class="quick-card" data-jump="workoutView"><span class="quick-icon">💪</span><span><small>训练 / 恢复</small><strong id="quickWorkout">待记录</strong></span></button>
+          <button class="quick-card" data-jump="progressView"><span class="quick-icon">⚖️</span><span><small>最近体重</small><strong id="quickWeight">-- kg</strong></span></button>
+          <button class="quick-card" data-jump="settingsView"><span class="quick-icon">⏰</span><span><small>作息提醒</small><strong id="quickReminder">未开启</strong></span></button>
+        </div>
+        <div class="meal-preview"><div><div class="eyebrow">每日餐单</div><h2 id="homeMealTitle">今天吃什么</h2><p id="homeMealDetail"></p></div><button class="outline-btn" data-jump="foodView">查看餐单</button></div>
         <div class="section-heading">
-          <div><div class="eyebrow">YOUR DAY</div><h2>今天做什么</h2></div>
+          <div><div class="eyebrow">今日行动</div><h2>今天做什么</h2></div>
           <button class="text-btn" id="editScheduleBtn">作息设置</button>
         </div>
         <div id="taskList" class="task-list"></div>
 
-        <div class="two-cards">
-          <div class="mini-card">
-            <span class="mini-icon">⚖️</span><small>最近体重</small>
-            <strong id="latestWeight">-- kg</strong>
-            <span class="subtle" id="weightChange">记录你的第一次体重</span>
-          </div>
-          <div class="mini-card">
-            <span class="mini-icon">🥗</span><small>今日饮食</small>
-            <strong id="mealCount">0 餐</strong>
-            <span class="subtle">记录比猜测更有用</span>
-          </div>
-        </div>
-
         <div class="coach-card">
-          <div class="coach-head"><span>✦ 今日教练提醒</span><span class="pill">REBORN COACH</span></div>
-          <p id="coachMessage">稳定比完美重要。先完成眼前的一件小事。</p>
+          <div class="coach-head"><span>✦ 今日教练提醒</span></div>
+          <p id="coachMessage">稳定比完美重要。先完成眼前的一件小事。</p><details class="daily-story"><summary>读一段今日成长故事</summary><p id="dailyStory"></p></details>
           <button class="outline-btn full" id="motivationBtn">我不想坚持了</button>
         </div>
       </section>
 
       <section class="view" id="foodView">
-        <div class="page-heading"><div class="eyebrow">NUTRITION LOG</div><h1>饮食记录</h1><p>温和增加摄入，优先考虑肠胃耐受。</p></div>
+        <div class="page-heading"><div class="eyebrow">营养与记录</div><h1>今日饮食</h1><p>五餐计划与实际饮食记录，按身体感受灵活调整。</p></div>
         <div class="stat-grid">
           <div class="stat-card"><small>今日记录餐数</small><strong id="foodMealsStat">0</strong></div>
           <div class="stat-card"><small>估算热量</small><strong id="foodCaloriesStat">0 <em>kcal</em></strong></div>
           <div class="stat-card"><small>蛋白质</small><strong id="foodProteinStat">0 <em>g</em></strong></div>
         </div>
-        <div class="panel">
-          <h3>添加一餐</h3>
+        <div class="section-heading"><h2>五餐安排</h2><button class="text-btn" id="rotateMealsBtn">换一套餐单</button></div>
+        <div id="mealPlanList" class="meal-plan-list"></div>
+        <div class="note-card">餐单是可编辑示例，份量及热量、蛋白质均为粗略参考（食材以熟重计，少量烹调油未逐项计入）。不代表个人营养处方，不必强行吃完。可按平时耐受程度调整。</div>
+        <div class="panel" id="foodEntryPanel">
+          <h3>添加实际饮食</h3>
           <form id="foodForm" class="form-grid">
-            <label>餐次<select id="mealType"><option>早餐</option><option>午餐</option><option>晚餐</option><option>加餐</option></select></label>
-            <label>吃了什么<input id="foodName" required placeholder="例如：米饭、鸡蛋、鱼肉"></label>
+            <label>餐次<select id="mealType"><option>早餐</option><option>午餐</option><option>晚餐</option><option>加餐1</option><option>加餐2</option><option>加餐</option></select></label>
+            <label>吃了什么、多少<input id="foodName" required placeholder="例如：米饭 150g，鸡蛋 1 个"></label>
             <div class="form-row">
               <label>估算热量（kcal）<input id="foodCalories" type="number" min="0" max="5000" placeholder="可留空"></label>
               <label>蛋白质（g）<input id="foodProtein" type="number" min="0" max="300" placeholder="可留空"></label>
@@ -90,10 +87,10 @@
       </section>
 
       <section class="view" id="workoutView">
-        <div class="page-heading"><div class="eyebrow">TRAINING PLAN</div><h1>训练计划</h1><p>先建立规律，再考虑增加训练量。</p></div>
-        <div class="safety-banner"><strong>安全优先</strong><p>你曾提到运动强度过大可能诱发荨麻疹。请先向医生确认运动安全；在获准前不要照搬训练计划。出现风团、恶心、头晕或明显不适，立即停止。呼吸困难、喉咙紧、口舌肿胀或晕厥应立即急救。</p></div>
+        <div class="page-heading"><div class="eyebrow">训练与恢复</div><h1>训练计划</h1><p>先建立规律，再考虑增加训练量。</p></div>
+        <div class="safety-banner"><strong>安全优先</strong><p>如有运动诱发过敏或其他不适，请先向医生确认运动安全；在获准前不要照搬训练计划。出现风团、恶心、头晕或明显不适，立即停止。呼吸困难、喉咙紧、口舌肿胀或晕厥应立即急救。</p></div>
         <div class="segmented" role="tablist"><button class="seg active" data-plan="A">训练 A</button><button class="seg" data-plan="B">训练 B</button><button class="seg" data-plan="REST">恢复日</button></div>
-        <div id="workoutPlan" class="panel"></div>
+        <div class="note-card">每周安排示例：选择两天不连续的训练日 A / B，其余日期以恢复为主。只在获得运动安全确认后使用，并按实际状态调整。</div><div id="workoutPlan" class="panel"></div>
         <div class="panel">
           <h3>完成训练记录</h3>
           <form id="workoutForm" class="form-grid">
@@ -108,7 +105,7 @@
       </section>
 
       <section class="view" id="progressView">
-        <div class="page-heading"><div class="eyebrow">YOUR PROGRESS</div><h1>成长档案</h1><p>看长期趋势，不被某一天的数字左右。</p></div>
+        <div class="page-heading"><div class="eyebrow">长期趋势</div><h1>成长档案</h1><p>看长期趋势，不被某一天的数字左右。</p></div>
         <div class="panel">
           <div class="section-heading compact"><h3>记录体重</h3><span class="pill">建议每周 3 次</span></div>
           <form id="weightForm" class="inline-form">
@@ -116,7 +113,7 @@
             <button class="primary-btn" type="submit">记录</button>
           </form>
           <div class="chart-wrap"><canvas id="weightChart" height="190"></canvas><div id="chartEmpty" class="chart-empty">记录几次体重后，这里会显示变化趋势。</div></div>
-          <div class="weight-summary"><span>当前体重 <strong id="currentWeight">--</strong></span><span>目标体重 <strong id="goalWeightLabel">70–75 kg</strong></span></div>
+          <div class="weight-summary"><span>当前体重 <strong id="currentWeight">--</strong></span><span>目标体重 <strong id="goalWeightLabel">未设置</strong></span></div>
         </div>
         <div class="stat-grid">
           <div class="stat-card"><small>累计打卡</small><strong id="totalCheckins">0 <em>天</em></strong></div>
@@ -129,7 +126,7 @@
       </section>
 
       <section class="view" id="settingsView">
-        <div class="page-heading"><div class="eyebrow">PERSONAL SETTINGS</div><h1>个人设置</h1><p>让计划适合你的生活，而不是让生活迁就 APP。</p></div>
+        <div class="page-heading"><div class="eyebrow">计划与偏好</div><h1>个人设置</h1><p>让计划适合你的生活，而不是让生活迁就 APP。</p></div>
         <div class="panel">
           <h3>个人目标</h3>
           <form id="settingsForm" class="form-grid">
@@ -138,16 +135,20 @@
               <label>当前体重（kg）<input id="startingWeight" type="number" step="0.1" min="20" max="300"></label>
               <label>目标体重（kg）<input id="targetWeight" type="number" step="0.1" min="20" max="300"></label>
             </div>
-            <label>工作时间<select id="shiftPreset"><option value="night">00:00–08:00 夜班</option><option value="evening">16:00–00:00 晚班</option><option value="custom">自定义（当前版本仅记录）</option></select></label>
+            <label>工作时间<select id="shiftPreset"><option value="night">00:00–08:00 夜班</option><option value="evening">16:00–00:00 晚班</option></select></label>
             <button class="primary-btn" type="submit">保存设置</button>
           </form>
         </div>
         <div class="panel">
           <h3>提醒设置</h3>
-          <p class="muted-text">开启后，APP在前台运行时会按你的作息检查提醒。关闭APP或系统限制后台运行时，不能保证准时弹出通知；这不是服务器推送。</p>
+          <p class="muted-text">网页前台提醒仅在 REBORN 运行时检查。iPhone 锁屏提醒建议导出到系统日历，再开启日历通知、声音；这不是后台网页推送。</p>
           <label class="toggle-row"><span>允许浏览器通知</span><input id="notifyToggle" type="checkbox"></label>
           <button class="outline-btn full" id="testNotifyBtn">测试通知</button>
+          <div class="section-heading compact"><h3>每日提醒时间</h3><button class="text-btn" id="resetScheduleBtn">恢复默认</button></div>
+          <p class="muted-text">时间使用北京时间，可取消不需要的提醒。修改后请重新导出日历并删除旧的重复事件。</p>
           <div class="reminder-list" id="reminderList"></div>
+          <button class="primary-btn full" id="calendarExportBtn" style="margin-top:12px">导出 iPhone 日历提醒</button>
+          <details class="muted-text calendar-help"><summary>如何收到锁屏弹窗和声音？</summary><ol><li>导出 .ics 文件，尝试用日历打开；若手机无法导入，可在 Mac 日历选择「文件 → 导入」，导入到同步至 iPhone 的 iCloud 日历。</li><li>在 iPhone 设置中开启日历通知、锁屏与声音，检查专注模式。</li><li>请先用一个测试事件验证是否按时提醒。重复导入前删除旧事件，避免重复通知。</li></ol></details>
         </div>
         <div class="panel">
           <h3>数据备份与恢复</h3>
@@ -155,7 +156,7 @@
           <div class="button-row"><button class="outline-btn" id="exportBtn">导出备份</button><label class="outline-btn file-label">导入备份<input type="file" id="importFile" accept="application/json"></label></div>
           <button class="danger-btn full" id="resetBtn">清空本机全部数据</button>
         </div>
-        <div class="panel about-panel"><h3>关于 REBORN</h3><p>个人成长记录工具 · Version 2.0</p><p class="muted-text">不提供诊断或治疗建议。运动与饮食计划应结合医生意见及身体实际反应调整。</p></div>
+        <div class="panel about-panel"><h3>关于 REBORN</h3><p>个人成长记录工具 · Version 2.3</p><p class="muted-text">不提供诊断或治疗建议。运动与饮食计划应结合医生意见及身体实际反应调整。</p></div>
       </section>
     </main>
 
@@ -168,12 +169,21 @@
     </nav>
   </div>
 
+  <dialog id="mealDialog" class="modal">
+    <h2 id="mealDialogTitle">编辑这餐计划</h2>
+    <form id="mealEditForm" class="form-grid">
+      <label>食物及份量<textarea id="mealEditName" rows="3" maxlength="200" required></textarea></label>
+      <div class="form-row"><label>估算热量（kcal）<input type="number" id="mealEditCal" min="0" max="5000" step="1"></label><label>蛋白质（g）<input type="number" id="mealEditPro" min="0" max="300" step="1"></label></div>
+      <button type="submit" class="primary-btn">保存餐单</button>
+      <button type="button" id="mealEditCancel" class="outline-btn">取消</button>
+    </form>
+  </dialog>
   <dialog id="motivationDialog" class="modal">
     <div class="modal-mark">✦</div><div class="eyebrow">REBORN COACH</div><h2 id="motivationTitle">先别急着放弃</h2>
     <p id="motivationText">今天不必完成全部任务。把目标缩小到你现在能做到的一步。</p>
     <div class="modal-actions"><button class="primary-btn" id="tinyTaskBtn">做一个最小任务</button><button class="outline-btn" id="restBtn">我需要休息</button><button class="text-btn" id="closeMotivation">关闭</button></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="app.js"></script>
+  <script src="app.js?v=2.3"></script>
 </body>
 </html>
